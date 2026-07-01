@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+
+</head>
+<body class="bg-secondary">
+    <div id="app">
+        <div class="container py-5">
+            <div class="card shadow-sm mx-auto" style="max-width:850px;">
+                <div class="card-body bg-dark text-white p-5">
+
+                    <h1 class="display-5 fw-bold text-center">
+                        Pocket Money Planner
+                    </h1>
+
+                    <p class="text-center text-white mb-5">
+                        See how much spendable cash remains.
+                    </p>
+
+                    <h6 class="text-uppercase">Profile</h6>
+                    <hr class="mb-4">
+
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-control" v-model="name">
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label">Age</label>
+                            <input type="number" class="form-control" v-model="age">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Occupation</label>
+                            <input type="text" class="form-control" v-model="occupation">
+                        </div>
+                    </div>   
+                    
+                    <h6 class="text-uppercase mt-5">Finances</h6>
+                    <hr class="mb-4">
+
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Currency</label>
+
+                            <select :type="dropdown" class="form-select" v-model="currency">
+                                <option>PHP</option>
+                                <option>USD</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Hourly Pay ($)</label>
+                        <input type="number" class="form-control" value="0" v-model="hrsPay">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Hours Worked</label>
+                        <input type="number" class="form-control" value="0" v-model="hrsWorked">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Savings Goal</label>
+                        <input type="number" class="form-control" value="0" v-model="savings">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Tax/Other Deduction (%)</label>
+                        <input type="number" class="form-control" value="0" v-model="tax">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Tips & Bonuses</label>
+                        <input type="number" class="form-control" value="0" v-model="tips">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Cost of Living</label>
+                        <input type="number" class="form-control" value="0" v-model="costLiving">
+                    </div>
+
+                    <h6 class="text-uppercase mt-5">Calculate</h6>
+                    <button @click="calculator">Calculate</button>
+                    <hr class="mb-4">
+
+                    <!-- Financial Summary -->
+                    <div class="mt-4">
+
+                        <h5 class="fw-semibold">
+                            Gross Earnings:
+                            <span class="text-success float-end">{{grossEarnings}}</span>
+                        </h5>
+
+                        <h5 class="fw-semibold text-danger">
+                            Savings (10%):
+                            <span class="float-end">{{grossSavings}}</span>
+                        </h5>
+
+                        <h5 class="fw-semibold text-danger">
+                            Deductions (12%):
+                            <span class="float-end">{{grossDeductions}}</span>
+                        </h5>
+
+                        <h5 class="fw-semibold">
+                            Tips:
+                            <span class="text-success float-end">{{tips}}</span>
+                        </h5>
+
+                        <h5 class="fw-semibold text-danger">
+                            Cost of Living:
+                            <span class="float-end">{{costLiving}}</span>
+                        </h5>
+
+                    </div>
+
+                    <!-- Spendable Cash -->
+                    <div class="bg-info bg-opacity-25 text-center rounded p-4 my-4">
+
+                        <h3 class="fw-bold text-success">
+                            Pure Spending Cash
+                        </h3>
+
+                        <h1 class="display-5 fw-bold text-success">
+                            {{currencySign}}{{foreignVal}}
+                        </h1>
+
+                    </div>
+
+                    <!-- Overview -->
+                    <div class="card bg-light text-dark mb-3">
+
+                        <div class="card-body">
+
+                            <h5 class="card-title">
+                                Overview Summary
+                            </h5>
+
+                            <p class="mb-0">
+                                <strong>{{name}}</strong>, a {{age}}-year-old {{occupation}}, earned
+                                <strong>{{grossEarnings}}</strong>. After savings,
+                                deductions, and expenses, the remaining
+                                spendable cash is
+                                <strong class="text-success">{{currencySign}}{{foreignVal}}</strong>.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Currency Conversion -->
+                    <div class="card bg-light text-dark">
+
+                        <div class="card-body">
+
+                            <h5 class="text-primary">
+                                Foreign Value: {{currencySign}}{{foreignVal}}
+                            </h5>
+
+                            <small class="text-muted">
+                                Fixed conversion rate: 1 USD = 61 PHP
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const {createApp, ref} = Vue 
+        createApp({
+            setup() {
+
+                const name = ref("")
+                const age = ref()
+                const occupation = ref("")
+                const currency = ref()
+                const hrsPay = ref()
+                const hrsWorked = ref()
+                const savings = ref()
+                const tax = ref()       
+                const tips = ref()
+                const costLiving = ref()    
+                
+                const grossEarnings = ref()
+                const grossSavings = ref()
+                const grossDeductions = ref()
+                const spendingCash = ref()
+                const foreignVal = ref()
+
+                const currencySign = ref()
+
+                
+
+
+
+                function calculator () {
+
+                    grossEarnings.value = (hrsPay.value * hrsWorked.value) + tips.value
+
+                    grossSavings.value = grossEarnings.value * savings.value / 100
+
+                    grossDeductions.value = grossEarnings.value * tax.value / 100
+
+                    spendingCash.value = grossEarnings.value - grossSavings.value - grossDeductions.value - costLiving.value
+
+                    if(currency.value == "USD") {
+                        foreignVal.value = spendingCash.value * 61
+                        currencySign.value = "$"
+                    }
+                    else if(currency.value == "PHP") {
+                        foreignVal.value = spendingCash.value
+                        currencySign.value = "₱"
+                    }
+                    
+                
+                }
+                
+                
+                return {
+                    name,
+                    age,
+                    occupation,
+                    currency,
+                    hrsPay,
+                    hrsWorked,
+                    savings,
+                    tax,
+                    tips,
+                    costLiving,
+                    grossEarnings,
+                    grossSavings,
+                    grossDeductions,
+                    spendingCash,
+                    foreignVal,
+                    currencySign,
+                    calculator
+                }
+            }
+        }).mount("#app")
+    </script>
+    
+</body>
+</html>
